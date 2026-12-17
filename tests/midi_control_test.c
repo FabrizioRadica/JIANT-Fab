@@ -152,7 +152,7 @@ static int clock_arp_and_boundaries(void)
     /* Millisecond counter wraps naturally during external-clock operation. */
     clock_setup(1); clock_packet(1, 0xFA, 0xFFFFFFF0u); clock_packet(1, 0xF8, 0xFFFFFFF0u);
     clock_packet(1, 0xF8, 5u); fm1_ms = 10; events_block(CTL);
-    bad += check("external clock timestamps survive uint32 millisecond wrap", song.playing && midi_clock.last_ms == 5u);
+    bad += check("external clock timestamps survive uint32 millisecond wrap", song.playing && mck_t[(mck_n - 1u) % (MCK_N + 1u)] == 5000u);
     clock_setup(1); transport_req = 1; events_block(CTL); fm1_ms = 501; events_block(CTL);
     bad += check("local PLAY waiting for missing external clock also times out", !song.playing);
     return bad;

@@ -257,7 +257,13 @@ static volatile uint32_t so_w, so_r;
 /* MIDI rings: 4-byte USB-MIDI event packets */
 #define MQ 64u
 static uint32_t midi_in_q[MQ], midi_out_q[MQ];
-static uint32_t midi_in_ms[MQ];
+/* The MIDI clock's time base, in microseconds (wrapping: only differences are used). The firmware stamps with
+ * fm1_us (felucca.c); host builds that drive only fm1_ms get fm1_ms * 1000.
+ * (V10.9.28) Milliseconds were too coarse: a 120 BPM pulse is 20.83 ms, a 1 ms step is 5 % of it. */
+#ifndef MIDI_NOW_US
+#define MIDI_NOW_US() (fm1_ms * 1000u)
+#endif
+static uint32_t midi_in_us[MQ];                       /* each packet's arrival (MIDI_NOW_US) */
 #ifndef fm1_ticks
 static uint32_t fm1_ticks(void);                     /* (hal/fm1_time.h; the host tests' own) */
 #endif
@@ -278,7 +284,7 @@ static int midi_enqueue(uint32_t pkt, uint32_t source)
         return 0;
     }
     midi_in_q[at] = pkt;
-    midi_in_ms[at] = fm1_ms;
+    midi_in_us[at] = MIDI_NOW_US();
     midi_in_source[at] = (uint8_t)source;
     RING_PUBLISH();
     mi_w++;
