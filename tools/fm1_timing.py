@@ -13,6 +13,10 @@ evenness of the steps is measured, not their latency).
                                            FIXED (changes the device: fm1_backup.py backup first, restore after, and
                                            set USB LEVEL back by hand)
   fm1_timing.py run [--bpm 120] [--jitter 0] [--seconds 20] [--tag NAME]
+  fm1_timing.py ramp --profile 120:6,100:2,100:6 [--tag NAME]
+                                           a tempo that moves: each BPM:SECONDS goes from the tempo before to BPM in
+                                           SECONDS (the first holds), as turning a drum machine's tempo knob. Each
+                                           step is compared with the pulse that should have played it
   fm1_timing.py analyze FILE.wav [--bpm 120]
 
 Results: build/timing/*.wav and a line per run in build/timing/results.tsv. Needs mido, python-rtmidi, sounddevice,
@@ -124,6 +128,115 @@ def send_clock(port_name, bpm, jitter_ms, seconds, seed):
     return late
 
 
+def ramp_times(profile):
+    """the pulses' times (s from the first) for a profile of (bpm, seconds): each a linear move from the tempo before"""
+    segs, t, out = [], 0.0, [0.0]
+    prev = profile[0][0]
+    for bpm, sec in profile:
+        segs.append((t, t + sec, prev, bpm))
+        t, prev = t + sec, bpm
+    end = t
+
+    def bpm_at(x):
+        for a, b, f, g in segs:
+            if x < b:
+                return f + (g - f) * (x - a) / (b - a) if b > a else g
+        return segs[-1][3]
+    while out[-1] < end:
+        out.append(out[-1] + 60.0 / (bpm_at(out[-1]) * 24.0))
+    return out[:-1], segs
+
+
+def send_pulses(port_name, times):
+    import mido
+    late = []
+    with mido.open_output(port_name) as out:
+        start, clock, stop = mido.Message("start"), mido.Message("clock"), mido.Message("stop")
+        t0 = time.perf_counter() + 0.3
+        while time.perf_counter() < t0:
+            pass
+        out.send(start)
+        for x in times:
+            due = t0 + 0.005 + x
+            while due - time.perf_counter() > 0.002:
+                time.sleep(0.001)
+            while time.perf_counter() < due:
+                pass
+            out.send(clock)
+            late.append((time.perf_counter() - due) * 1000.0)
+        out.send(stop)
+    return late
+
+
+def analyze_ramp(path, times, segs, skip_steps=8):
+    """each onset against its step's pulse (step k: pulse 6k), through the best line from the computer's time to
+    the audio's (latency and the two clocks' rates): ms early (-) or late (+), per segment"""
+    import numpy as np
+    with wave.open(str(path), "rb") as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, w.getnchannels())
+    t = onsets(x.mean(axis=1), sr) / sr
+    want = np.array(times[::6])                           # each 1/16 step's pulse
+    if len(t) < 16:
+        return None
+    a, b = t[0] - want[0], 1.0
+    for _ in range(4):                                    # each onset to its nearest step, the line fitted again
+        k = np.clip(np.round(np.interp(t - a, want, np.arange(len(want)))).astype(int), 0, len(want) - 1)
+        hold = np.zeros(len(want), bool)                  # the line from the steady parts' last halves only
+        for s0, s1, f, g in segs:
+            if f == g:
+                hold |= (want >= (s0 + s1) / 2) & (want < s1)
+        keep = (k >= skip_steps) & hold[k]
+        b, a = np.polyfit(want[k[keep]], t[keep], 1)
+        pred = a + b * want
+        k = np.array([int(np.argmin(np.abs(pred - x))) for x in t])
+    keep = k >= skip_steps
+    k, t = k[keep], t[keep]
+    err = (t - (a + b * want[k])) * 1000.0
+    uniq = len(set(k.tolist()))
+    rows = []
+    for s0, s1, f, g in segs:
+        m = (want[k] >= s0) & (want[k] < s1)
+        if m.sum() >= 4:
+            e = err[m]
+            rows.append((f"{f:g}->{g:g}" if f != g else f"{g:g}", s1 - s0, int(m.sum()), float(e.mean()),
+                         float(e.min()), float(e.max()), float(e.std())))
+    return {"n": len(t), "dupes": len(t) - uniq, "missing": int(k.max() - k.min() + 1 - uniq), "rows": rows,
+            "err": err, "want": want[k], "pp": float(err.max() - err.min())}
+
+
+def ramp(profile, tag):
+    OUT.mkdir(parents=True, exist_ok=True)
+    prof = [(float(a), float(b)) for a, b in (x.split(":") for x in profile.split(","))]
+    times, segs = ramp_times(prof)
+    seconds = times[-1]
+    name = f"{tag}-ramp-{time.strftime('%H%M%S')}"
+    wav = OUT / f"{name}.wav"
+    port = fm1_out_port()
+    q = mp.Queue()
+    p = mp.Process(target=recorder, args=(wav, seconds + 2.0, q))
+    p.start()
+    dev_name, api, sr = q.get(timeout=20)
+    time.sleep(0.8)
+    late = send_pulses(port, times)
+    p.join()
+    import numpy as np
+    late = np.array(late)
+    r = analyze_ramp(wav, times, segs)
+    print(f"{name}: {profile}; recorded {dev_name} ({api}, {sr} Hz); {len(late)} pulses, late {late.mean():.3f} ms avg"
+          f" (max {late.max():.3f})")
+    if not r:
+        print("  too few onsets")
+        return
+    print(f"  {r['n']} steps ({r['missing']} missing, {r['dupes']} extra); off their pulses: peak-to-peak {r['pp']:.2f} ms")
+    print("  segment        s  steps   mean    min    max    std (ms, + late)")
+    for lab, sec, n, mean, lo, hi, sd in r["rows"]:
+        print(f"  {lab:<12}{sec:4.0f}  {n:5d} {mean:7.2f}{lo:7.2f}{hi:7.2f}{sd:7.2f}")
+    np.savetxt(OUT / f"{name}.tsv", np.c_[r["want"], r["err"]], fmt="%.4f", delimiter="\t", header="pulse_s\terr_ms")
+    with open(OUT / "results.tsv", "a", encoding="utf-8") as f:
+        f.write(f"{name}\tramp {profile}\t{r['n']}\t{r['missing']}\t{r['pp']:.3f}\n")
+
+
 def fm1_out_port():
     import mido
     for n in mido.get_output_names():
@@ -220,12 +333,17 @@ def main():
     r.add_argument("--seconds", type=float, default=20.0)
     r.add_argument("--tag", default="fm1")
     r.add_argument("--seed", type=int, default=1)
+    rp = sub.add_parser("ramp")
+    rp.add_argument("--profile", default="120:6,100:3,100:6,130:3,130:6,120:1,120:5")
+    rp.add_argument("--tag", default="fm1")
     a = sub.add_parser("analyze")
     a.add_argument("file", type=Path)
     a.add_argument("--bpm", type=float, default=120.0)
     args = ap.parse_args()
     if args.cmd == "setup":
         setup()
+    elif args.cmd == "ramp":
+        ramp(args.profile, args.tag)
     elif args.cmd == "run":
         run(args.bpm, args.jitter, args.seconds, args.tag, args.seed)
     else:
