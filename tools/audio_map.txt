@@ -22,7 +22,7 @@ ain_fill 780 text
 ain_follow 202 text
 ain_note_on 46 text *
 ain_render 210 text * ain_fill
-ain_swarm 650 text * sw_prep
+ain_swarm 654 text * sw_prep
 ain_thru 56 text * ain_fill
 an_exp2n 56 text
 an_inc 126 text
@@ -89,7 +89,7 @@ bcen_fail 92 bt
 beat_real 40 text
 beat_samples 50 text
 being_lines 304 text bg_outline bg_ring bg_sin heat_col
-bg_energy 166 text
+bg_energy 160 text
 bg_excite 120 text
 bg_feat 502 text enum_rank ratio_d str_eq track_desc
 bg_outline 452 text bg_sin pl_pt
@@ -161,12 +161,12 @@ card_mot_of 60 text tsel_p
 card_y 16 text lz_on
 cb_channels 172 bt hw_freq
 cg_near 126 text
-chain_apply 276 text row_var sec_apply
+chain_apply 288 text row_var sec_apply
 chain_busy 24 text
 chain_cut 86 text
 chain_defaults 30 text memset
 chain_play_ui 88 text chain_prepare_at ui_message ui_say
-chain_prepare_at 202 text chain_valid memcpy proj_import proj_pack project_capture song_stage transport_busy
+chain_prepare_at 184 text chain_valid memcpy proj_pack project_capture project_used song_stage transport_busy
 chain_valid 50 text
 cho_admit 50 hot_text
 cho_lfo 154 text
@@ -185,7 +185,7 @@ cl_age 52 text
 cl_rand 34 text
 cl_spawn 394 text beat_real cl_rand umul64
 clamp 12 text
-clay_clear 62 text clay_has_pattern memset
+clay_clear 66 text clay_has_pattern memset
 clay_has_pattern 46 text
 clay_is_hit 56 text
 clay_kb 206 text clay_keys clay_sh clay_strike rec_on trk_index
@@ -198,9 +198,9 @@ clay_pack 62 text
 clay_pk 168 text clay_keys perf_key perf_press perf_slot
 clay_sh 36 text
 clay_step 90 text
-clay_stop 114 text seq_note_off
+clay_stop 120 text seq_note_off
 clay_strike 292 text seq_note_off
-clay_tick 3878 text beat_samples clay_is_hit clay_sh clay_step clay_stop clay_strike div_samples form_fexp form_isqrt memcpy memset scale_snap seq_note_off seq_note_on umul64
+clay_tick 3914 text beat_samples clay_is_hit clay_sh clay_step clay_stop clay_strike div_samples form_fexp form_isqrt memcpy memset scale_snap seq_note_off seq_note_on umul64
 click_beat_len 12 text div_samples
 click_render 258 text
 clip_block 220 text
@@ -237,7 +237,8 @@ crash_log_put 138 text crash_code hex8 memcpy str_cpy str_len
 cur_page 34 text
 cursor_fix 30 text cursor_set tsel_p
 cursor_set 62 text tsel_p
-cv_alpha_hc 778 text cv_zoom_out
+cv_alpha_hc 880 text cv_zoom_out
+cv_band 34 text cv_begin
 cv_begin 98 text lcd_sync
 cv_blit 48 text dc_touch scr_blit
 cv_blit_cells 586 text dc_cell dc_send scr_blit
@@ -259,13 +260,14 @@ cv_text_flags 78 text cv_txt_note ramp text_run
 cv_text_in 44 text cv_text_on ink_in
 cv_text_on 20 text cv_text_flags
 cv_text_r 48 text cv_text_on text_w
-cv_text_up 276 text ag cv_alpha_hc cv_txt_note fold glyph ramp
+cv_text_up 286 text ag cv_alpha_hc cv_txt_note fold glyph ramp
 cv_txt_note 96 text
-cv_zoom_out 518 text
+cv_zoom_out 540 text
 dac_block 54 hot_text click_render
 db_block 206 text
 dbg_boot 78 text memset
 dc_cell 114 text
+dc_frame 56 text
 dc_send 188 text lcd_data lcd_window scr_blit scr_out scr_rows
 dc_touch 64 text
 delay_zero 150 text
@@ -313,14 +315,16 @@ draw_countin 374 text cv_begin cv_blit cv_key_hint draw_text_box kh_ink lcd_sync
 draw_crumbs 474 text cv_text_fit cv_text_on cv_text_r fmt_frac fmt_int foot_crumbs foot_strip lz_fam lz_on nav_groups str_cat str_len text_w
 draw_foot 676 text act_cols act_ready black_held cv_begin cv_blit cv_key_row cv_text_fit draw_crumbs foot_crumbs foot_h foot_hint foot_ph foot_strip foot_y grid_on knob_line lz_hint lz_on memcpy page_title steps_hash str_cpy str_hash tsel_p
 draw_frame 158 text card_h card_y foot_y graph_h graph_y scr_fill
-draw_graph 2348 text cur_page cv_begin cv_blit cv_rect cv_rrect cv_text cv_text_flags cv_text_in cv_text_on draw_tracks face_has fmt_int graph_body graph_h graph_signature graph_y ink_in knob_col nav_group_name nav_groups panel_send str_hash text_fit text_w toast_clear toast_on trk_engp tsel_p ux_mix vis_name
-draw_head 2104 text batt_shown cur_page cv_begin cv_blit cv_frame cv_rect cv_rrect cv_text cv_text_fit cv_text_in cv_text_r fmt_cat fmt_int graph_project_used head_load head_msg project_cur_name roll_note roll_text seq_counting sound_name str_cat str_cpy str_hash str_len text_ink text_w trk_engp tsel_p
+draw_graph 752 text cur_page cv_band cv_begin cv_blit_cells cv_rrect cv_text_flags dc_frame draw_tracks draw_tracks_visual draw_vis_over graph_body graph_h graph_signature graph_y ink_in panel_send text_fit text_w toast_clear toast_on tsel_p ux_mix vis_sig
+draw_head 2076 text batt_shown cur_page cv_begin cv_blit cv_frame cv_rect cv_rrect cv_text cv_text_fit cv_text_in cv_text_r fmt_cat fmt_int graph_project_used head_load head_msg head_trk project_cur_name roll_note roll_text seq_counting sound_name str_cat str_cpy str_hash str_len text_ink text_w trk_engp tsel_p
 draw_layer 1790 text bn_on bn_set chain_busy cv_begin cv_blit cv_rect cv_rrect cv_text_in cv_text_up draw_foot draw_tabs ev_len glo_drums graph_grid graph_h graph_roll graph_y hold_banner key_black key_place layer_cards ly_fx_cells ly_keyname perf_avail pfx_rec_ok pk_fill pr_follow pr_head_step preset_favorite project_recall_slot rec_clearable seq_col seq_sel steps_hash tsel_p
 draw_menu 1372 text bt_hw_rxdiag bt_hw_status bt_prox_panel card_h card_y cv_begin cv_blit cv_key_row cv_rect cv_rrect draw_foot draw_head draw_tabs fill_around fmt_frac foot_h foot_y gauge_column menu_document menu_get menu_n menu_panel menu_scroll_max menu_set menu_short menu_tab menu_val mtab_first mtab_rows text_column text_w
-draw_tabs 444 text lz_fam menu_tab mtab_first mtab_rows nav_ch nav_group_name nav_groups nav_sec scr_fill str_hash tabs_paint
+draw_tabs 448 text lz_fam menu_tab mtab_first mtab_rows nav_ch nav_group_name nav_groups nav_sec scr_fill str_hash tabs_paint
 draw_text_box 36 text draw_text_line
 draw_text_line 86 text cv_begin cv_blit cv_text ink_in lcd_sync text_w
 draw_tracks 1394 text ag cur_page cv_begin cv_blit cv_keycap cv_rrect cv_text_fit cv_text_on glyph graph_h graph_y gx_pill kc_w scr_fill str_cpy str_hash strip_kind track_col6 trk_base4 trk_engp trk_level up_name user_of ux_mix
+draw_tracks_visual 228 text cur_page cv_band cv_begin cv_blit cv_text cv_text_r draw_tracks draw_vis_over fmt_int gx_pill str_cat vis_sig
+draw_vis_over 1868 text cur_page cv_rect cv_rrect cv_text cv_text_on cv_text_r fmt_frac fmt_int head_trk knob_col nav_group_name nav_groups seq_counting str_cat str_eq str_len text_fit text_w toast_on trk_engp tsel_p
 drift_noise 102 text
 drift_on 104 text cur_page roll_view seq_roll_view
 drum_amp 68 text * drum_lane_of
@@ -529,7 +533,7 @@ fl_status_ram 364 ram_text
 fl_write 78 text ! fm1_mc_park
 fm1__an_start 216 text vd_note
 fm1__an_take 424 text vd_note vel_driven vel_lift
-fm1__anim_frame 648 text
+fm1__anim_frame 642 text
 fm1__p33_op 72 text fm1__p33_xfer
 fm1__p33_xfer 46 text
 fm1__sr_bits 50 text
@@ -557,7 +561,7 @@ fm1_irq_off 4 text
 fm1_irq_on 6 text
 fm1_lcd_wait 48 text
 fm1_led_dim_level 40 text
-fm1_main 9720 text ! autosave_poll autosave_sig bg_energy boot_splash bt_get bt_hw_seg bt_prox_tick bt_set bt_start chain_defaults chain_valid chord_say cpu_clock cpu_lost cur_page cv_begin cv_blit cv_text dbg_boot dlg_on draw_confirm draw_text_box ed_service fav_rows_new favorite_set fl_far fm1__sr_bits fm1_adc_read fm1_audio_stop fm1_delay_ms fm1_enter_uboot fm1_guard_enable fm1_guard_lock_top fm1_led_dim_level fm1_mc_hold fm1_wdt_feed fm6_init fvb_boot fxg_chorus fxg_delay fxg_dist fxg_master fxg_reverb graph_adsr graph_eco graph_lfo home_param home_vis irq_save jam_load large_kind lcd_init lcd_panel_apply lcd_panel_is_b lcd_power lcd_sync ly_word macro_dice master_lvl master_poll memcpy memset mx_defaults name_on og_cos og_sin ota_crc16 ota_erase ota_fread ota_jl_enc ota_memeq ota_prog ota_rd16 ota_rd32 ota_read ota_reply_identity ota_show ota_take ota_unstage ota_wr16 ota_wr32 ott_defaults palette_to_stored panel_init panel_setup param_format power_sound_of proj_bound proj_fetch proj_import project_restore_runtime scr_fill scr_get scr_holes scr_wake scr_wake_now seg_missing seq_counting settings_import settings_init settings_poll settings_save song_index_load song_mode_restore song_poll splash_at split_cut split_track st_load steps_sig str_cpy str_len str_nth sy_entry track_defaults track_defaults_steps uh_task ui_draw_body ui_input ui_leds ui_message up_bank_check up_used upf_empty upf_valid usb_detach usb_serial_apply usb_start vc_io vis_new vis_pick vr vx_animal vx_draw wt_boot
+fm1_main 9722 text ! autosave_poll autosave_sig bg_energy boot_splash bt_get bt_hw_seg bt_prox_tick bt_set bt_start chain_defaults chain_valid chord_say cpu_clock cpu_lost cur_page cv_begin cv_blit cv_text dbg_boot dlg_on draw_confirm draw_text_box ed_service fav_rows_new favorite_set fl_far fm1__sr_bits fm1_adc_read fm1_audio_stop fm1_delay_ms fm1_enter_uboot fm1_guard_enable fm1_guard_lock_top fm1_led_dim_level fm1_mc_hold fm1_wdt_feed fm6_init fvb_boot fxg_chorus fxg_delay fxg_dist fxg_master fxg_reverb graph_adsr graph_eco graph_lfo home_param home_vis irq_save jam_load large_kind lcd_init lcd_panel_apply lcd_panel_is_b lcd_power lcd_sync ly_word macro_dice master_lvl master_poll memcpy memset mx_defaults name_on og_cos og_sin ota_crc16 ota_erase ota_fread ota_jl_enc ota_memeq ota_prog ota_rd16 ota_rd32 ota_read ota_reply_identity ota_show ota_take ota_unstage ota_wr16 ota_wr32 ott_defaults palette_to_stored panel_init panel_setup param_format power_sound_of proj_bound proj_fetch proj_import project_restore_runtime scr_fill scr_get scr_holes scr_wake scr_wake_now seg_missing seq_counting settings_import settings_init settings_poll settings_save song_index_load song_mode_restore song_poll splash_at split_cut split_track st_load steps_sig str_cpy str_len str_nth sy_entry track_defaults track_defaults_steps uh_task ui_draw_body ui_input ui_leds ui_message up_bank_check up_used upf_empty upf_valid usb_detach usb_serial_apply usb_start vc_io vis_new vis_pick vr vx_animal vx_draw wt_boot
 fm1_mc_hold 120 text
 fm1_mc_park 96 text fm1_mc_hold
 fm1_p33_read 68 text fm1__p33_xfer
@@ -582,7 +586,7 @@ fm1_rfc_rn_en 68 bt
 fm1_rfc_tx_set 80 bt fm1_bbp_win_rd fm1_bbp_win_wr
 fm1_rfc_vga_gain 132 bt
 fm1_rfspi 96 bt
-fm1_timer5_irq 6054 text e0_chunk e0_send ep4_tx fm1__an_start fm1__an_take fm1__anim_frame fm1__sr_bits midi_enqueue mo_route sie_rd sie_wr uac_ep4_reset uac_rate_set uac_stream uin_ep_config uin_rx uin_stream uin_take vel_note_on vel_tick
+fm1_timer5_irq 5882 text e0_chunk e0_send ep4_tx fm1__an_start fm1__an_take fm1__anim_frame fm1__sr_bits midi_enqueue mo_route sie_rd sie_wr uac_ep4_reset uac_rate_set uac_stream uin_ep_config uin_rx uin_stream uin_take vel_note_on vel_tick
 fm1_wdt_feed 10 text
 fm4_apply 80 text fm6_adopt fm6_set_patch fm6_unpack memcpy motion_guard trk_index
 fm4_gone_note_on 2 text *
@@ -635,7 +639,7 @@ fop_bytes 56 text
 fop_dec 72 text fmt_int str_len
 fop_field 48 text cur_page
 fop_ok 22 text trk_eng tsel_p
-form_fexp 50 text *
+form_fexp 50 text
 form_isqrt 42 text
 formant_amp 102 text *
 formant_block 1156 text * sy_enter sy_norm_lang sy_seek sy_take_entry sy_tick sy_voices sy_word sy_word_next
@@ -749,7 +753,7 @@ gen_scale_page 196 text gchord_page
 gen_sig 124 text
 gen_sound 2272 c2 apply_preset_to clamp gch gnear gnever gpickw gr grg grr semi_pick semi_snap set_engine_of track_desc trk_engp trk_slot
 gen_texture 174 text dhold gch gchord gnote gseed gtone
-gen_tick 386 text gen_new_seed gen_press gst_put
+gen_tick 376 text gen_new_seed gen_press gst_put
 gen_value 480 text
 genv_mod 268 text * arp_mod clay_off life_ext life_mod
 gform 52 text
@@ -882,12 +886,13 @@ gz_get 34 text boot_lz4
 hc_run 518 text memcpy rec_on seq_src
 head_load 58 text
 head_msg 268 text cv_text cv_text_fit str_nth text_w
+head_trk 86 text cur_page
 heat_bar 68 text gx_pill
 heat_col 64 text
 heat_on 28 text
 hex8 40 text
 hexs 38 text
-hm_now 50 text
+hm_now 52 text
 hold_banner 234 text cv_rrect cv_text_in face_has fmt_cat graph_h key_black key_place str_cpy
 home_is 48 text home_level home_set
 home_level 30 text gen_on
@@ -1036,7 +1041,7 @@ lofi_float_render 960 text lofi_float lofi_mut lofi_sync
 lofi_mut 126 text
 lofi_note_on 40 text *
 lofi_render 422 text * lofi_bmr lofi_byte_render lofi_float_render memcpy mu_voice
-lofi_sync 76 text
+lofi_sync 84 text
 lowest_held 80 text
 lv_neutral 44 text
 ly_avail 60 text
@@ -1064,7 +1069,7 @@ lz_tile_bt 76 bt cv_ring cv_rrect
 mac2_64 12 text
 macro_cards 246 text draw_column fmt_int str_cpy str_nth val_col
 macro_dice 462 text mod_dst_offer rng step_on track_desc
-macro_master 962 hot_text *! ain_follow life_block memset mod_tsrc
+macro_master 960 hot_text *! ain_follow life_block memset mod_tsrc
 master_begin 124 text
 master_lvl 108 text
 master_out 694 text
@@ -1073,7 +1078,7 @@ mc_job 130 text * fx_run0 mix_part_m0
 mc_join 154 hot_text
 mc_lost 88 text memcpy mod_end
 mc_split 674 hot_text
-mck_reset 16 text
+mck_reset 24 text
 memcmp 26 text
 memcpy 16 text
 memset 12 text
@@ -1097,8 +1102,8 @@ menu_vname 582 text bt_hw_status fmt_cat menu_flag str_cat str_cpy str_nth vel_r
 midi_cc_map 118 text midi_cc_set
 midi_cc_set 42 text midi_val_set param_desc_of
 midi_channel 36 text
-midi_clock_pulse 504 text beat_samples mck_reset
-midi_clock_transport 126 text mck_reset motion_begin seq_stop
+midi_clock_pulse 588 text beat_samples mck_reset
+midi_clock_transport 100 text mck_reset motion_begin seq_stop
 midi_control 432 text arp_silence latch_release midi_cc_map midi_channel midi_expression_channel midi_learned midi_note_event midi_silence_track midi_targets midi_track ml_map mn_get trk_all_off
 midi_enqueue 92 text
 midi_event 304 text midi_channel midi_targets midi_track mod_midi trk_index
@@ -1123,7 +1128,7 @@ midi_val_set 58 text motion_capture
 mir_flush_run 50 text mir_put
 mir_frame 166 text mir_flush_run mir_put ota_wire_send
 mir_put 26 text
-mix_block 7574 hot_text ! arp_next arp_off arp_play arp_silence beat_samples chain_apply chord_build_mode cin_begin cin_block cin_record clay_kb clay_tick clip_block comp_run div_samples djf_block duck_block dx_mot_block dxo_rec_hold dxo_tick fm1_mc_hold fugue_tick fx_run0 fx_trip gl_step_at jam_step kb_lat kb_map key_next key_place latch_release lev_block live_adv live_q macro_master master_begin master_out mc_join mc_lost mc_split memcpy midi_clock_pulse midi_clock_transport midi_event midi_forget_track midi_route_ch14 mix_part_m0 mo_block mo_flush_of motion_step name_of perf_begin perf_master perf_pre pfx_block pfx_end pfx_hush rec_hold rec_note rec_on sec_apply seq_due seq_lane_rat seq_ratchet seq_start seq_step seq_stop shift_ahead shift_prepare_pass shift_step_pass slicer_bus slicer_fx slicer_on stem_slicer_bus step_rolls step_samples trk_all_off trk_fade_out trk_index trk_note_on voice_soft
+mix_block 7626 hot_text ! arp_next arp_off arp_play arp_silence beat_samples chain_apply chord_build_mode cin_begin cin_block cin_record clay_kb clay_tick clip_block comp_run div_samples djf_block duck_block dx_mot_block dxo_rec_hold dxo_tick fm1_mc_hold fugue_tick fx_run0 fx_trip gl_step_at jam_step kb_lat kb_map key_next key_place latch_release lev_block live_adv live_q macro_master master_begin master_out mc_join mc_lost mc_split memcpy midi_clock_pulse midi_clock_transport midi_event midi_forget_track midi_route_ch14 mix_part_m0 mo_block mo_flush_of motion_step name_of perf_begin perf_master perf_pre pfx_block pfx_end pfx_hush rec_hold rec_note rec_on sec_apply seq_due seq_lane_rat seq_ratchet seq_start seq_step seq_stop shift_ahead shift_prepare_pass shift_step_pass slicer_bus slicer_fx slicer_on stem_slicer_bus step_rolls step_samples trk_all_off trk_fade_out trk_index trk_note_on voice_soft
 mix_part_m0 3586 hot_text ! autopan beat_samples drum_bus drum_mix drum_side_begin duck_ramp lfo_wave mod_begin mod_end perf_mute slicer_on stem_post stem_pre track_dist track_post uin_mix voice_block voice_start_rec
 mix_spread 218 text *
 ml_code 12 text
@@ -1158,7 +1163,7 @@ mod_end 66 text
 mod_midi 54 text
 mod_param 34 text
 mod_track_desc 72 text !
-mod_tsrc 268 text drift_noise kx_src
+mod_tsrc 270 text drift_noise kx_src
 mod_voice 380 hot_text mod_voice_add
 mod_voice_add 130 text
 mom_base 50 text
@@ -1318,7 +1323,7 @@ page_desc_v 326 text
 page_entered 352 text cur_page ev_fix fmt_cat fmt_int fx_mod_of fx_trk_k lock_page_ok seq_roll_view str_cpy str_len tsel_p ui_say
 page_first 28 text
 page_flash 32 text
-page_flash_draw 424 text cur_page cv_begin cv_blit cv_text cv_text_r draw_crumbs foot_h foot_y lz_on memcpy str_cpy trk_engp tsel_p
+page_flash_draw 428 text cur_page cv_begin cv_blit cv_text cv_text_r draw_crumbs foot_h foot_y lz_on memcpy str_cpy trk_engp tsel_p
 page_go 66 text cursor_set tsel_p
 page_tap 352 text chain_busy cp_held cp_keys_used cur_page lock_held motion_clear_locks motion_lock_steps tsel_p ui_message
 page_title 404 text cur_page fmt_frac fx_level grid_on nav_group_name nav_groups nav_page_name page_visible roll_view str_cat str_cpy str_len str_nth trk_engp tsel_p
@@ -1329,7 +1334,7 @@ palette_to_stored 26 text
 panel_btn_of 28 text
 panel_enc 44 text fm1_enc_take
 panel_init 174 text memcpy
-panel_send 94 text
+panel_send 48 text dc_frame
 panel_setup 550 text cv_begin cv_blit cv_text draw_text_box fm1_delay_ms fm1_enc_take fm1_input_edges fm1_wdt_feed memcpy scr_fill setup_show str_nth text_w ui_message
 panic_block 290 text memset midi_out_event_at midi_silence_track mo_flush_of mo_koff pfx_hush
 param_desc_of 36 text
@@ -1593,8 +1598,8 @@ seq_release 100 text seq_note_off
 seq_roll_view 62 text lens_on
 seq_sel 70 text trk_index
 seq_src 44 text
-seq_start 372 text chain_apply fg_reset memset mo_clock_on mo_send motion_begin
-seq_step 5158 text ! arp_owner cg_near chord_auto cp_order drum_note_lane glide_from_trk glide_q8 hum_pm hum_rnd lm_hits lm_once lm_touch memcpy midi_out_event_at mo_plays rng scale_snap scale_steps seq_note_off seq_note_on seq_release shift_ahead step_lmode step_parts step_rolls step_samples trk_index trk_trans tvel
+seq_start 386 text chain_apply fg_reset memset mo_clock_on mo_send motion_begin
+seq_step 5152 text ! arp_owner cg_near chord_auto cp_order drum_note_lane glide_from_trk glide_q8 hum_pm hum_rnd lm_hits lm_once lm_touch memcpy midi_out_event_at mo_plays rng scale_snap scale_steps seq_note_off seq_note_on seq_release shift_ahead step_lmode step_parts step_rolls step_samples trk_index trk_trans tvel
 seq_stop 348 text ! arp_off fg_reset gl_step_at memset mo_clock_on mo_flush_of mo_send motion_restore seq_release
 seq_unit 68 text
 set_engine 16 text tsel_p
@@ -1610,7 +1615,7 @@ shed_check 176 text load_half
 shed_voice 272 text lowest_held trk_vmode voice_core_drum voice_held voice_kill
 shift_ahead 68 text shift_prepare_pass
 shift_cond 106 text
-shift_prepare_pass 420 text memset shift_cond trk_index
+shift_prepare_pass 420 text * memset shift_cond trk_index
 shift_step 12 text
 shift_step_pass 100 text seq_src trk_index
 sie_rd 90 text
@@ -1656,7 +1661,7 @@ song_save_as 786 text bt_hw_seg chain_valid fmt_int memcpy memset proj_err proj_
 song_save_tail 196 bt chain_defaults memcpy memset
 song_saved_index 110 text memcpy st_load
 song_select 316 text jam_load memcpy memset proj_fetch project_used section_load song_flush song_index_load song_index_save song_mode_restore song_name transport_busy ui_message ui_say
-song_stage 1684 text eng_live fit_valid fm6_sanitize fm6_unpack memcpy memset param_desc_of param_fit proj_import proj_steps row_src row_var
+song_stage 1786 text eng_live fit_valid fm6_sanitize fm6_unpack memcpy memset param_desc_of param_fit proj_import proj_steps row_src row_var
 sound_name 74 text str_cpy trk_engp user_of
 sound_put 338 text dx_kit_ok dx_take fm6_adopt fm6_set_patch fm6_unpack load_begin load_end memcpy param_desc_of param_fit param_kept proj_fm4 proj_phys_gone tsel_p
 sp_chain 56 text
@@ -1782,7 +1787,8 @@ toast_on 46 text lz_on
 tone_set 174 hot_text
 tools_key 234 text chain_busy ev_len se_do sel_set tl_do tsel_p ui_message undo_mark
 track_clearable 38 text clay_has_pattern motion_count seq_is_empty trk_index
-track_col6 1044 text cur_page cv_begin cv_blit cv_rrect cv_text_in fmt_int graph_y gx_pill gx_tube lz_on str_cpy text_w ux_mix
+track_col6 1042 text cur_page cv_begin cv_blit cv_rrect cv_text_in fmt_int gx_pill gx_tube str_cpy text_w track_columns_y ux_mix
+track_columns_y 38 text graph_y lz_on
 track_comb 662 text pitch_inc soft_knee
 track_defaults 26 text
 track_defaults_steps 102 text chain_busy motion_reset step_clear trk_index
@@ -1849,9 +1855,9 @@ uh_start_ep 174 bt sie_wr uh_rx_slot
 uh_task 398 bt uh_connect uh_host_up uh_hub_port_probe uh_hub_status uh_session_end uh_start_ep uh_wait
 uh_wait 40 bt fm1_wdt_feed
 ui_draw_body 1332 text as_mix bt_hw_seg cursor_fix cv_begin cv_blit cv_key_hint cv_keycap cv_text dlg_on dlg_tabs draw_columns draw_confirm draw_countin draw_foot draw_frame draw_graph draw_head draw_layer draw_menu draw_tabs draw_text_box fill_around fmt_int gen_cards_bt kh_ink lcd_sync lz_on name_on nm_card nm_draw_panel nm_len_max nv_page page_entered page_first page_flash_draw page_visible scr_fill seg_screen str_cat str_cpy transport_busy ui_timers
-ui_input 552 text beat_samples chain_busy eu_mutate gen_tick str_cat str_cpy str_len str_nth track_desc tsel_p ui_input_frame ui_preview_ok ui_say
+ui_input 554 text beat_samples chain_busy eu_mutate gen_tick str_cat str_cpy str_len str_nth track_desc tsel_p ui_input_frame ui_preview_ok ui_say
 ui_input_frame 15206 text accel act_col act_cols act_do act_ready apply_preset ar_now ar_oct ar_rec_end ar_to_row black_held bn_set bt_cal_tick bt_hw_seg bt_prox_input bt_prox_ok btn_hold btn_used chain_busy chain_defaults chain_play_ui chord_peek ckeys_on clay_clear comp_any confirm_open cp_copy cp_held cp_say cur_page cursor_fix cursor_set djf_knob dlg_on drum_elsewhere edit_param enc_drop ent_commit ent_message eu_anchor eu_gen eu_mutate eu_of ev_len excite_turn fm1_input_edges fm4_apply fm6_bank_slot fm6_load_slot fm6_neutral fm6_pack fm6_set_patch fm6_slot_ok fm6_unpack fmt_cat fmt_int fx_macro_back gen_knob_bt gen_on gen_page gen_press go_home grid_acc grid_hit grid_on home_life home_macros home_param home_vis init_sound_of kb_map key_black key_place keys_mode knob_cap kx_frame layer_allowed layer_held layer_key layer_let_go layer_open layer_opened layer_set_open layer_tap lib_scan live_rec_sel load_begin load_end lock_held lock_id ly_avail ly_bit ly_down ly_page macro_dice memcpy memset menu_close menu_put menu_scroll_max menu_set menu_step menu_tab ml_poll mom_knob mom_poll motion_base_value motion_capture motion_clear motion_desc motion_lock_get motion_set_lock motion_thin_id mtab_first mtab_rows name_close name_ok name_on name_open nav_button nav_go nav_key nav_mem nav_put nav_sec nav_select nm_black nm_commit nm_do nm_group nm_insert oct_key open_family pads_frame page_desc page_first page_go page_tap panel_btn_of panel_enc panel_setup param_turn part_dice pk_load pk_per pk_shape pke_knob_bt pke_oct pke_sel_bt preset_all_at_in preset_all_pos preset_at preset_go preset_pos preset_say preset_step project_recall_slot project_recall_sound rec_clear_auto rec_first rec_set rec_tap rng roll_pg row_copy rp_apply rp_get scr_wake se_do se_live sec_of_fam section_ask section_jump section_keep sel_set seq_counting seq_is_empty seq_sel set_engine set_engine_of skeys_on song_draft_begin song_erase_parts song_idx_touch song_select step_accents_of step_lanes_of str_cat str_cpy str_len sy_gen_word system_init tl_keys tools_key track_defaults_steps track_desc track_select transport_busy trk_base4 trk_index trk_slot tsel_p ui_message ui_say undo_mark undo_sound up_load up_ui usb_serial_apply vis_new
-ui_leds 3852 text ! act_cols act_ready beat_samples black_held bt_prox_ok chain_busy click_beat_len cur_page dx_lane_muted edit_recallable fm1_led_dim_level glo_sounding grid_on kb_map key_black key_place layer_btn layer_set_open led_put menu_get menu_step midi_note_held name_on nm_black pads_leds pads_on perf_avail perf_key project_used rec_clearable rp_get scale_mask seq_counting seq_src step_accents_of step_lanes_of trk_index tsel_p
+ui_leds 3886 text ! act_cols act_ready beat_samples black_held bt_prox_ok chain_busy click_beat_len cur_page dx_lane_muted edit_recallable fm1_led_dim_level glo_sounding grid_on kb_map key_black key_place layer_btn layer_set_open led_put menu_get menu_step midi_note_held name_on nm_black pads_leds pads_on perf_avail perf_key project_used rec_clearable rp_get scale_mask seq_counting seq_src step_accents_of step_lanes_of trk_index tsel_p
 ui_message 10 text
 ui_preview 72 text tsel_p ui_preview_ok
 ui_preview_ok 92 text cur_page seq_counting
@@ -1938,10 +1944,10 @@ vh_step 442 text memset
 vh_xf 144 text
 vis_full 78 text cur_page
 vis_mp 936 bt * clamp og_cos og_sin ux_mix vk_heat
-vis_name 186 text cv_text text_fit text_w
 vis_new 84 text fmt_int ui_say
 vis_ok 142 bt trk_eng trk_engp
 vis_pick 38 bt vis_ok
+vis_sig 210 text seq_counting str_hash toast_on
 vk_heat 72 text
 voice_begin 304 text drum_note_lane noise32 voice_start
 voice_block 1816 hot_text ! drift_noise kt_cut mod_voice mul64 voice_half
