@@ -1079,6 +1079,7 @@ mc_join 154 hot_text
 mc_lost 88 text memcpy mod_end
 mc_split 674 hot_text
 mck_reset 24 text
+mck_scale 28 text
 memcmp 26 text
 memcpy 16 text
 memset 12 text
@@ -1102,7 +1103,7 @@ menu_vname 582 text bt_hw_status fmt_cat menu_flag str_cat str_cpy str_nth vel_r
 midi_cc_map 118 text midi_cc_set
 midi_cc_set 42 text midi_val_set param_desc_of
 midi_channel 36 text
-midi_clock_pulse 588 text beat_samples mck_reset
+midi_clock_pulse 578 text beat_samples mck_reset mck_scale
 midi_clock_transport 100 text mck_reset motion_begin seq_stop
 midi_control 432 text arp_silence latch_release midi_cc_map midi_channel midi_expression_channel midi_learned midi_note_event midi_silence_track midi_targets midi_track ml_map mn_get trk_all_off
 midi_enqueue 92 text
@@ -1128,7 +1129,7 @@ midi_val_set 58 text motion_capture
 mir_flush_run 50 text mir_put
 mir_frame 166 text mir_flush_run mir_put ota_wire_send
 mir_put 26 text
-mix_block 7626 hot_text ! arp_next arp_off arp_play arp_silence beat_samples chain_apply chord_build_mode cin_begin cin_block cin_record clay_kb clay_tick clip_block comp_run div_samples djf_block duck_block dx_mot_block dxo_rec_hold dxo_tick fm1_mc_hold fugue_tick fx_run0 fx_trip gl_step_at jam_step kb_lat kb_map key_next key_place latch_release lev_block live_adv live_q macro_master master_begin master_out mc_join mc_lost mc_split memcpy midi_clock_pulse midi_clock_transport midi_event midi_forget_track midi_route_ch14 mix_part_m0 mo_block mo_flush_of motion_step name_of perf_begin perf_master perf_pre pfx_block pfx_end pfx_hush rec_hold rec_note rec_on sec_apply seq_due seq_lane_rat seq_ratchet seq_start seq_step seq_stop shift_ahead shift_prepare_pass shift_step_pass slicer_bus slicer_fx slicer_on stem_slicer_bus step_rolls step_samples trk_all_off trk_fade_out trk_index trk_note_on voice_soft
+mix_block 7614 hot_text ! arp_next arp_off arp_play arp_silence beat_samples chain_apply chord_build_mode cin_begin cin_block cin_record clay_kb clay_tick clip_block comp_run div_samples djf_block duck_block dx_mot_block dxo_rec_hold dxo_tick fm1_mc_hold fugue_tick fx_run0 fx_trip gl_step_at jam_step kb_lat kb_map key_next key_place latch_release lev_block live_adv live_q macro_master master_begin master_out mc_join mc_lost mc_split memcpy midi_clock_pulse midi_clock_transport midi_event midi_forget_track midi_route_ch14 mix_part_m0 mo_block mo_flush_of motion_step name_of perf_begin perf_master perf_pre pfx_block pfx_end pfx_hush rec_hold rec_note rec_on sec_apply seq_due seq_lane_rat seq_ratchet seq_start seq_step seq_stop shift_ahead shift_prepare_pass shift_step_pass slicer_bus slicer_fx slicer_on stem_slicer_bus step_rolls step_samples trk_all_off trk_fade_out trk_index trk_note_on voice_soft
 mix_part_m0 3586 hot_text ! autopan beat_samples drum_bus drum_mix drum_side_begin duck_ramp lfo_wave mod_begin mod_end perf_mute slicer_on stem_post stem_pre track_dist track_post uin_mix voice_block voice_start_rec
 mix_spread 218 text *
 ml_code 12 text
@@ -1615,7 +1616,7 @@ shed_check 176 text load_half
 shed_voice 272 text lowest_held trk_vmode voice_core_drum voice_held voice_kill
 shift_ahead 68 text shift_prepare_pass
 shift_cond 106 text
-shift_prepare_pass 420 text * memset shift_cond trk_index
+shift_prepare_pass 420 text memset shift_cond trk_index
 shift_step 12 text
 shift_step_pass 100 text seq_src trk_index
 sie_rd 90 text

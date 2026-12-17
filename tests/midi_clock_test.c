@@ -8,7 +8,8 @@
  *     their spread around it stays well under the jitter;
  *   - a real tempo change, even of 1 BPM, is followed within three beats (V10.33's tempo: two beats of pulses);
  *   - a clock arriving early or late never makes the transport run away or stall: it runs at most half a pulse past
- *     the next pulse's time. */
+ *     the next pulse's time;
+ *   - a tempo knob turned is followed while it turns, and leaves no offset once it stops. */
 #include <stdint.h>
 #define MIDI_NOW_US() host_us
 static uint32_t host_us;
@@ -153,9 +154,76 @@ static int locked(void)
     return bad;
 }
 
+/* a tempo knob turned: the master's tempo moves (linearly, from one to the next over `sec` seconds, then held), each
+ * 1/16 step against the pulse that should start it (6 a step). While it moves the steps follow within a few ms; once it
+ * stops, no offset is left (V10.9.27: the phases rescaled but not the samples rendered past the pulse: after 120 -> 90
+ * the steps stayed ~16 ms early; the loop's period two beats behind: ~20 ms off while the knob turned). The bar a part
+ * goes in on stays the master's (V10.9.27: chain.bar_pos not rescaled, the bar off by up to half a second) */
+#define RP 4096u
+static uint32_t rp_t[RP];
+static int tempo_knob(void)
+{
+    static const uint16_t prof[][2] = {{120, 6000}, {100, 3000}, {100, 6000}, {130, 3000}, {130, 6000}, {90, 1000},
+                                       {90, 6000}};                 /* BPM, ms */
+    double a = 0, prev = 120;
+    uint32_t np = 1, i, sent = 0, k = 0, idx, now, blk = blk_us(), t0 = 1000000u;
+    int32_t worst_move = 0, worst_held = 0, worst_bar = 0; int bad = 0; char name[140];
+    uint32_t last_bp = 0, bars = 0;
+    rp_t[0] = 0;
+    for (i = 0; i < sizeof prof / sizeof prof[0]; i++) {          /* the pulses' times, us from the first */
+        double end = a + prof[i][1] * 1000.0, b0 = prev, b1 = prof[i][0];
+        while (rp_t[np - 1] < end && np < RP) {
+            double x = rp_t[np - 1], bpm = b0 + (b1 - b0) * (x - a) / (end - a);
+            rp_t[np] = (uint32_t)(x + 60e6 / (bpm * 24.0) + 0.5); np++;
+        }
+        a = end; prev = b1;
+    }
+    clk_setup();
+    idx = trk[0].seq_idx; now = t0;
+    host_us = t0; fm1_ms = t0 / 1000u; midi_enqueue(0xFu | 0xFAu << 8, 1u);
+    while (sent < np) {
+        while (sent < np && (int32_t)(t0 + rp_t[sent] - now) <= 0) {
+            host_us = t0 + rp_t[sent]; fm1_ms = host_us / 1000u; midi_enqueue(0xFu | 0xF8u << 8, 1u); sent++;
+        }
+        host_us = now; fm1_ms = now / 1000u;
+        events_block(CTL);
+        if (last_bp > chain.bar_pos + chain_bar() / 2u) {          /* a bar began (a part goes in): pulse 96 (b + 1) */
+            bars++;
+            if (96u * bars < np) {
+                int32_t e = (int32_t)(now - t0 - rp_t[96u * bars]);
+                e = e < 0 ? -e : e; worst_bar = e > worst_bar ? e : worst_bar;
+            }
+        }
+        last_bp = chain.bar_pos;
+        if (trk[0].seq_idx != idx) {                               /* step k + 1 started: pulse 6 (k + 1) */
+            idx = trk[0].seq_idx; k++;
+            if (6u * k < np && k > 8u) {
+                int32_t e = (int32_t)(now - t0 - rp_t[6u * k]), ae = e < 0 ? -e : e;
+                double at = rp_t[6u * k] / 1000.0, seg = 0; int held = 0;
+                for (i = 0; i < sizeof prof / sizeof prof[0]; i++) {   /* held: the second half of a steady part */
+                    if (at < seg + prof[i][1]) { held = (i == 0 || prof[i][0] == prof[i - 1][0]) && at > seg + prof[i][1] / 2; break; }
+                    seg += prof[i][1];
+                }
+                if (held) worst_held = ae > worst_held ? ae : worst_held;
+                else worst_move = ae > worst_move ? ae : worst_move;
+            }
+        }
+        now += blk;
+    }
+    snprintf(name, sizeof name, "tempo knob 120 -> 100 -> 130 -> 90: steps off their pulses by %d us at most while it "
+             "turns (6 ms)", (int)worst_move);
+    bad += check(name, k > 200u && worst_move <= 6000);
+    snprintf(name, sizeof name, "  and by %d us once it stops: no offset left (2 blocks)", (int)worst_held);
+    bad += check(name, worst_held <= (int32_t)(2u * blk));
+    snprintf(name, sizeof name, "  the bars (a part, a song's row goes in on one) on the master's: %d us off at most "
+             "(6 ms, as the steps)", (int)worst_bar);
+    bad += check(name, bars > 12u && worst_bar <= 6000);
+    return bad;
+}
+
 int main(void)
 {
-    int bad = steady(0) + steady(1) + steady(3) + steady(5) + held_poll() + follows() + locked();
+    int bad = steady(0) + steady(1) + steady(3) + steady(5) + held_poll() + follows() + locked() + tempo_knob();
     printf("%s\n", bad ? "MIDI CLOCK JITTER TEST FAILED" : "MIDI clock jitter tests passed");
     return bad != 0;
 }

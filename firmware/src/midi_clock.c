@@ -47,6 +47,13 @@ static __attribute__((noinline)) void midi_clock_transport(uint32_t status, uint
     }
 }
 
+/* a phase (samples) to a new tempo: x ratio / 4096, rounded; one over 6 s (none, or held) kept (6 s / 4 x a ratio of
+ * at most 6 (40 -> 240 BPM) x 4096 fits 32 bits) */
+static __attribute__((noinline)) void mck_scale(uint32_t *x, uint32_t ratio)
+{
+    if (*x < (uint32_t)FS * 6u)
+        *x = (((*x + 2u) >> 2) * ratio + 512u) >> 10;
+}
 static __attribute__((noinline)) void midi_clock_pulse(uint32_t us)
 {
     uint32_t q, span, bpm = 0;
@@ -76,17 +83,20 @@ static __attribute__((noinline)) void midi_clock_pulse(uint32_t us)
              * new tempo's must be too, or the two never match and every pulse rescaled every track's phase by
              * 22050 / 22032 at 120 BPM (the steps ran ~0.1 % ahead of the pulses, pulled back by them: uneven 1/16s) */
             if (song.playing && new_beat - new_beat % 24u != old_beat) {
-                uint32_t i, ratio = ((new_beat - new_beat % 24u) << 12) / old_beat;
+                uint32_t i, ratio = (((new_beat - new_beat % 24u) << 12) + old_beat / 2u) / old_beat;
                 /* Preserve each track's fractional step phase when the master
                  * changes tempo. The next pulse then lands on its new boundary. */
                 for (i = 0; i < NTRK; i++) {
-                    if (trk[i].seq_pos < (uint32_t)FS * 2u)
-                        trk[i].seq_pos = (uint32_t)(((uint64_t)trk[i].seq_pos * ratio + 2048u) >> 12);
-                    if (trk[i].seq_off)
-                        trk[i].seq_off = (uint32_t)(((uint64_t)trk[i].seq_off * ratio + 2048u) >> 12);
+                    mck_scale(&trk[i].seq_pos, ratio);
+                    mck_scale(&trk[i].seq_off, ratio);
                 }
-                if (clk_pos < (uint32_t)FS * 2u)   /* (the metronome's beat as the steps) */
-                    clk_pos = (uint32_t)(((uint64_t)clk_pos * ratio + 2048u) >> 12);
+                mck_scale(&clk_pos, ratio);               /* (the metronome's beat as the steps) */
+                mck_scale(&chain.bar_pos, ratio);         /* (the bar's own place: a part, a song's row goes in on
+                                                         * the master's bar) */
+                {   /* the samples rendered past the newest pulse: as the phases, at the new tempo */
+                    int32_t d = (int32_t)(midi_clock.rendered - midi_clock.pos);   /* (|d| <= FS / 8: 32 bits) */
+                    midi_clock.rendered = midi_clock.pos + (uint32_t)((d * (int32_t)ratio + 2048) >> 12);
+                }
             }
             midi_beat_samples = new_beat;
             song.g[G_BPM] = (int16_t)bpm;
@@ -101,26 +111,32 @@ static __attribute__((noinline)) void midi_clock_pulse(uint32_t us)
         midi_clock.have_pulse = 1;
     }
     midi_clock.pulse_samples = beat_samples() / 24u;
-    {   /* the phase-locked loop: the period measured (a beat's ms Q8 / 24, in us), else the tempo's */
-        uint32_t per = mck_sm ? mck_sm * 125u / 768u : midi_clock.pulse_samples * 10000u / 441u;   /* (1e6 / FS) */
+    {   /* the phase-locked loop: its own period, from the one measured (a beat's ms Q8 / 24, in us) or the tempo's;
+         * a period off by a little shows as pulses steadily early or late, and the period follows them (a 16th of
+         * the error: a knob turned, not two beats of pulses behind) */
+        uint32_t per = midi_clock.period_us;
         int32_t e = (int32_t)(us - (midi_clock.last_us + per));
         /* A pulse late by up to a period is the poll's (a part's change, an engine's load: the audio ISR busy for
          * ms), not the master's: a quarter of a period at most counts. Early by more than a quarter, or later than a
          * period, the master moved (a jump, a new tempo while the period catches up): taken as it is */
-        if (midi_clock.period_us && (uint32_t)e + per / 4u < per + per / 4u)
-            midi_clock.last_us += per + (e > (int32_t)per / 4 ? (int32_t)per / 4 : e) / 8;
-        else
+        if (midi_clock.period_us && (uint32_t)e + per / 4u < per + per / 4u) {
+            e = e > (int32_t)per / 4 ? (int32_t)per / 4 : e;
+            midi_clock.last_us += per + (e >> 3);   /* (>>: / 8 rounded down) */
+            per += e >> 4;
+        } else {
             midi_clock.last_us = us;
+            per = mck_sm ? mck_sm * 125u / 768u : midi_clock.pulse_samples * 1486000u >> 16;   /* (1e6 / FS) */
+        }
         midi_clock.period_us = per;
     }
 }
 
 static uint32_t midi_clock_advance(uint32_t now, uint32_t blk)
 {
-    uint32_t target, elapsed, offset, n = midi_clock.now_us + blk * 1000000u / (uint32_t)FS;
+    uint32_t target, elapsed, offset, n = midi_clock.now_us + (blk * 1486000u >> 16);   /* (1e6 / FS a sample) */
     int32_t d = (int32_t)(now - n);
-    now = midi_clock.now_us = (uint32_t)(d + 20000) > 40000u ? now : n + d / 16;   /* (off by 20 ms: afresh) */
-    if (!midi_clock.have_pulse || !midi_clock.period_us)
+    now = midi_clock.now_us = (uint32_t)(d + 20000) > 40000u ? now : n + (d >> 4);   /* (off by 20 ms: afresh) */
+    if (!midi_clock.have_pulse)                   /* (a pulse leaves period_us set) */
         return 0;
     elapsed = (int32_t)(now - midi_clock.last_us) > 0 ? now - midi_clock.last_us : 0u;
     /* From where the loop puts the newest pulse, at the master's rate: up to half a pulse past the next one's time
