@@ -9,7 +9,7 @@ code=r'''
 #include "@BASE@"
 #undef main
 static struct {unsigned timer_irqs,nested,in_audio;} felucca_dbg;
-static uint32_t t5_nested_ticks,now_ticks;
+static uint32_t t5_nested_ticks,now_ticks,fm1_us;
 #define FM1_TICKS_PER_US 24u
 #define FELUCCA_UART 1
 static unsigned rx_pending,rx_n,lost,all_polls,bad_polls,rx_nested,tx_service;

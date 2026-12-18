@@ -65,6 +65,8 @@
 #error "FELUCCA_SEG2 needs FELUCCA_BT (bt_hw.c bt_hw_seg checks both segments)"
 #endif
 
+#define MIDI_NOW_US() fm1_us    /* the MIDI clock's timestamps: microseconds (core.h, usb.c) */
+
 /* ------------------------------------------------------------- HAL --- */
 #include <stdint.h>
 #include "fm1_time.h"
