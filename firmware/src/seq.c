@@ -3729,7 +3729,7 @@ static void events_block(uint32_t n)
         cin_block(n);
     if (transport_req == 1u) {
         if (clock_mode)
-            midi_clock_transport(0xFAu, fm1_ms);
+            midi_clock_transport(0xFAu, MIDI_NOW_US());
         else if (cin_left)
             ;                                       /* counting in already (the UI's PLAY stops it: seq_counting) */
         else if (cin_bars && song.rec && !song.playing && !chain.armed)
@@ -3810,14 +3810,14 @@ static void events_block(uint32_t n)
         uint32_t at = mi_r % MQ, pkt = midi_in_q[at], status = (pkt >> 8) & 0xFFu;
         uint32_t st = status & 0xF0u, ch = status & 0x0Fu;
         uint32_t d1 = (pkt >> 16) & 0x7Fu, d2 = (pkt >> 24) & 0x7Fu;
-        uint32_t source = midi_in_source[at] ? midi_in_source[at] : 1u, ms = midi_in_ms[at];
+        uint32_t source = midi_in_source[at] ? midi_in_source[at] : 1u, us = midi_in_us[at];
         mi_r++;
         if (status >= 0xF8u) {
             if (clock_mode == source) {
                 if (status == 0xF8u)
-                    midi_clock_pulse(ms);
+                    midi_clock_pulse(us);
                 else
-                    midi_clock_transport(status, ms);
+                    midi_clock_transport(status, us);
             }
         } else
             midi_event(st, ch, d1, d2);
@@ -3825,12 +3825,12 @@ static void events_block(uint32_t n)
     if (clock_mode) {
         seq_n = 0;
         if (song.playing) {
-            uint32_t last = midi_clock.have_pulse ? midi_clock.last_ms : midi_clock.start_ms;
-            if (fm1_ms - last > 500u) {
+            uint32_t now = MIDI_NOW_US(), last = midi_clock.have_pulse ? midi_clock.last_us : midi_clock.start_us;
+            if ((int32_t)(now - last) > 500000) {
                 seq_stop();                         /* cable loss must not leave a running held note */
                 midi_clock.tempo_valid = 0;
             } else
-                seq_n = midi_clock_advance(fm1_ms);
+                seq_n = midi_clock_advance(now, n);
         }
     }
     chain_tick(seq_n);

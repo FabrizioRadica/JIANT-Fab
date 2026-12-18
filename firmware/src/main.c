@@ -32,14 +32,18 @@ void fm1_timer5_irq(void)
     fm1_timer5_ack();
     felucca_dbg.timer_irqs++;
     fm1_input_tick();
-    {   /* milliseconds from the 24 MHz TIMER4 (robust to a late tick) */
-        static uint32_t last, acc;
-        acc += t0 - last;
+    {   /* milliseconds and microseconds from the 24 MHz TIMER4 (robust to a late tick) */
+        static uint32_t last, acc, acc_us;
+        uint32_t d = t0 - last;
+        acc += d;
+        acc_us += d;
         last = t0;
         while (acc >= 1000u * FM1_TICKS_PER_US) {
             acc -= 1000u * FM1_TICKS_PER_US;
             fm1_ms++;
         }
+        fm1_us += acc_us / FM1_TICKS_PER_US;     /* (the MIDI clock's timestamps, usb.c) */
+        acc_us %= FM1_TICKS_PER_US;
     }
     if (usb_due)
         owed |= 1u;                             /* 2 kHz: all USB SIE traffic lives here */

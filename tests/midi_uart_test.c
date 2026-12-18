@@ -133,7 +133,7 @@ int main(void)
         midi_in_event(0x0000FB0Fu);
         midi_in_event(0x0000FE0Fu);                  /* active sensing ignored */
         bad += (uint32_t)check("clock: timestamps and USB/TRS source, no active sensing",
-            mi_w == w0 + 2u && midi_in_ms[w0 % MQ] == 1234u && midi_in_source[w0 % MQ] == 2u &&
+            mi_w == w0 + 2u && midi_in_us[w0 % MQ] == 1234000u && midi_in_source[w0 % MQ] == 2u &&
             midi_in_source[(w0 + 1u) % MQ] == 1u);
     }
     {   /* 4-track routing reads the channel from the packet as for USB-MIDI: cable 0, CIN = status >> 4 */
