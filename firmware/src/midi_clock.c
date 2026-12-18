@@ -18,7 +18,7 @@
 static struct {
     uint32_t pos, rendered, last_us, start_us, rem, period_us;
     uint32_t pulse_samples, now_us;   /* now_us: the audio's time (midi_clock_advance) */
-    uint8_t mode, have_pulse, tempo_valid;
+    uint8_t mode, have_pulse, tempo_valid, late_n;   /* late_n: pulses late by over a quarter period in a row */
 } midi_clock;
 
 /* (V10.33) the tempo of what leads: the pulses' times over up to two beats (48 pulses: a millisecond in a second,
@@ -119,11 +119,26 @@ static __attribute__((noinline)) void midi_clock_pulse(uint32_t us)
         /* A pulse late by up to a period is the poll's (a part's change, an engine's load: the audio ISR busy for
          * ms), not the master's: a quarter of a period at most counts. Early by more than a quarter, or later than a
          * period, the master moved (a jump, a new tempo while the period catches up): taken as it is */
-        if (midi_clock.period_us && (uint32_t)e + per / 4u < per + per / 4u) {
+        /* (V10.9.28) Three pulses in a row late by over a quarter, their intervals a quarter longer than the
+         * period: not the poll (a held poll makes one late, the ones behind it bunched) nor a master's jitter (late
+         * pulses, not longer intervals), the master slowed down at once. The period from those intervals, not
+         * V10.33's two beats (a jump 120 -> 80 BPM: ~30 ms off for a beat), the tempo measured afresh from here */
+        if (midi_clock.period_us && e > (int32_t)per / 4 && ++midi_clock.late_n >= 3u && mck_n >= 4u &&
+            (q = (us - mck_t[(mck_n - 4u) % (MCK_N + 1u)]) / 3u) > per + per / 4u) {
+            per = q;
+            midi_clock.last_us = us;
+            mck_sm = per * 768u / 125u;               /* (a beat's ms Q8 from it: the tempo follows at once, */
+            mck_n = 0;                                /* measured afresh from here) */
+            midi_clock.late_n = 0;
+        } else if (midi_clock.period_us && (uint32_t)e + per / 4u < per + per / 4u) {
+            if (e <= (int32_t)per / 4)
+                midi_clock.late_n = 0;
             e = e > (int32_t)per / 4 ? (int32_t)per / 4 : e;
             midi_clock.last_us += per + (e >> 3);   /* (>>: / 8 rounded down) */
             per += e >> 4;
         } else {
+            if (e < 0)
+                midi_clock.late_n = 0;                /* (early: a run of late ones broken) */
             midi_clock.last_us = us;
             per = mck_sm ? mck_sm * 125u / 768u : midi_clock.pulse_samples * 1486000u >> 16;   /* (1e6 / FS) */
         }

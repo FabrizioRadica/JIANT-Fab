@@ -195,7 +195,7 @@ clay_mass 936 c2 clamp graph_h og_cos og_line_a og_node og_sin vx_col
 clay_mod 480 text clay_is_hit clay_off mod_track_desc mod_voice_add
 clay_off 116 text mod_track_desc
 clay_pack 62 text
-clay_pk 168 text clay_keys perf_key perf_press perf_slot
+clay_pk 168 text * clay_keys perf_key perf_press perf_slot
 clay_sh 36 text
 clay_step 90 text
 clay_stop 114 text seq_note_off
@@ -387,7 +387,7 @@ dxo_part 70 text div_samples step_samples
 dxo_rec_hold 342 text dxp_choke dxp_fire dxp_step memcpy memset rec_drum rec_on seq_src trk_index
 dxo_tick 500 text div_samples dxo_hit dxo_part dxp_choke dxp_step ev_at step_samples trk_index
 dxp_choke 60 text memcpy
-dxp_fire 846 text rec_drum seq_src trk_note_on
+dxp_fire 846 text * rec_drum seq_src trk_note_on
 dxp_step 44 text rng
 e0_chunk 156 text sie_wr
 e0_send 62 text sie_wr
@@ -581,7 +581,7 @@ fm1_rfc_rn_en 68 bt
 fm1_rfc_tx_set 80 bt fm1_bbp_win_rd fm1_bbp_win_wr
 fm1_rfc_vga_gain 132 bt
 fm1_rfspi 96 bt
-fm1_timer5_irq 5900 text * e0_chunk e0_send ep4_tx fm1__an_start fm1__an_take fm1__anim_frame fm1__sr_bits midi_enqueue mo_route sie_rd sie_wr uac_ep4_reset uac_rate_set uac_stream uin_ep_config uin_rx uin_stream uin_take vel_note_on vel_tick
+fm1_timer5_irq 5900 text e0_chunk e0_send ep4_tx fm1__an_start fm1__an_take fm1__anim_frame fm1__sr_bits midi_enqueue mo_route sie_rd sie_wr uac_ep4_reset uac_rate_set uac_stream uin_ep_config uin_rx uin_stream uin_take vel_note_on vel_tick
 fm1_wdt_feed 10 text
 fm4_apply 80 text fm6_adopt fm6_set_patch fm6_unpack memcpy motion_guard trk_index
 fm4_gone_note_on 2 text *
@@ -934,7 +934,7 @@ kc_w 22 text
 kern 78 text glyph_at
 key_black 28 text
 key_next 328 text drum_oct_note dxo_on midi_local_held mo_key mo_kon trk_index
-key_off 272 text drum_oct_note dxo_off input_off midi_local_held mo_koff rec_release trk_index trk_note_off
+key_off 272 text * drum_oct_note dxo_off input_off midi_local_held mo_koff rec_release trk_index trk_note_off
 key_place 46 text key_black
 keys_mode 38 text ckeys_on grid_on name_on pads_on skeys_on
 keys_pg 56 text cur_page
@@ -1096,7 +1096,7 @@ menu_vname 582 text bt_hw_status fmt_cat menu_flag str_cat str_cpy str_nth vel_r
 midi_cc_map 118 text midi_cc_set
 midi_cc_set 42 text midi_val_set param_desc_of
 midi_channel 36 text
-midi_clock_pulse 578 text beat_samples mck_reset mck_scale
+midi_clock_pulse 692 text beat_samples mck_reset mck_scale
 midi_clock_transport 100 text mck_reset motion_begin seq_stop
 midi_control 432 text arp_silence latch_release midi_cc_map midi_channel midi_expression_channel midi_learned midi_note_event midi_silence_track midi_targets midi_track ml_map mn_get trk_all_off
 midi_enqueue 92 text
@@ -1544,7 +1544,7 @@ sc_gone 126 text scn_notes
 scale_mask 32 text
 scale_snap 52 text scale_mask
 scale_steps 112 text scale_mask scale_snap
-scene_follow_off 82 text input_off mo_koff
+scene_follow_off 82 text * input_off mo_koff
 scene_ram_kept 22 text
 scn_notes 278 text chord_build_mode trk_index
 scope_at 238 text cv_rect scope_lod scope_seg
@@ -1858,7 +1858,7 @@ ui_preview_ok 92 text cur_page seq_counting
 ui_say 86 text str_cpy str_len
 ui_timers 84 text str_cpy
 uin_ep_config 50 text sie_wr
-uin_mix 242 text
+uin_mix 242 text *
 uin_rx 90 text sie_rd sie_wr uin_take
 uin_stream 60 text sie_wr
 uin_take 126 text
