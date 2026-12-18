@@ -161,16 +161,15 @@ static int locked(void)
  * goes in on stays the master's (V10.9.27: chain.bar_pos not rescaled, the bar off by up to half a second) */
 #define RP 4096u
 static uint32_t rp_t[RP];
-static int tempo_knob(void)
+static int32_t worst_move, worst_held, worst_bar, worst_steady;  /* (play_profile: steady: any step of a held part) */
+static uint32_t k, bars;
+static void play_profile(const uint16_t (*prof)[2], uint32_t nprof)   /* {BPM, ms}: moved to linearly, then held */
 {
-    static const uint16_t prof[][2] = {{120, 6000}, {100, 3000}, {100, 6000}, {130, 3000}, {130, 6000}, {90, 1000},
-                                       {90, 6000}};                 /* BPM, ms */
-    double a = 0, prev = 120;
-    uint32_t np = 1, i, sent = 0, k = 0, idx, now, blk = blk_us(), t0 = 1000000u;
-    int32_t worst_move = 0, worst_held = 0, worst_bar = 0; int bad = 0; char name[140];
-    uint32_t last_bp = 0, bars = 0;
+    double a = 0, prev = prof[0][0];
+    uint32_t np = 1, i, sent = 0, idx, now, t0 = 1000000u, last_bp = 0;
+    worst_move = worst_held = worst_bar = worst_steady = 0; k = bars = 0;
     rp_t[0] = 0;
-    for (i = 0; i < sizeof prof / sizeof prof[0]; i++) {          /* the pulses' times, us from the first */
+    for (i = 0; i < nprof; i++) {                                  /* the pulses' times, us from the first */
         double end = a + prof[i][1] * 1000.0, b0 = prev, b1 = prof[i][0];
         while (rp_t[np - 1] < end && np < RP) {
             double x = rp_t[np - 1], bpm = b0 + (b1 - b0) * (x - a) / (end - a);
@@ -200,16 +199,28 @@ static int tempo_knob(void)
             if (6u * k < np && k > 8u) {
                 int32_t e = (int32_t)(now - t0 - rp_t[6u * k]), ae = e < 0 ? -e : e;
                 double at = rp_t[6u * k] / 1000.0, seg = 0; int held = 0;
-                for (i = 0; i < sizeof prof / sizeof prof[0]; i++) {   /* held: the second half of a steady part */
-                    if (at < seg + prof[i][1]) { held = (i == 0 || prof[i][0] == prof[i - 1][0]) && at > seg + prof[i][1] / 2; break; }
+                for (i = 0; i < nprof; i++) {                     /* held: the second half of a steady part */
+                    if (at < seg + prof[i][1]) {
+                        held = i == 0 || prof[i][0] == prof[i - 1][0];
+                        if (held) worst_steady = ae > worst_steady ? ae : worst_steady;
+                        held = held && at > seg + prof[i][1] / 2;
+                        break;
+                    }
                     seg += prof[i][1];
                 }
                 if (held) worst_held = ae > worst_held ? ae : worst_held;
                 else worst_move = ae > worst_move ? ae : worst_move;
             }
         }
-        now += blk;
+        now += blk_us();
     }
+}
+static int tempo_knob(void)
+{
+    static const uint16_t prof[][2] = {{120, 6000}, {100, 3000}, {100, 6000}, {130, 3000}, {130, 6000}, {90, 1000},
+                                       {90, 6000}};
+    uint32_t blk = blk_us(); int bad = 0; char name[140];
+    play_profile(prof, sizeof prof / sizeof prof[0]);
     snprintf(name, sizeof name, "tempo knob 120 -> 100 -> 130 -> 90: steps off their pulses by %d us at most while it "
              "turns (6 ms)", (int)worst_move);
     bad += check(name, k > 200u && worst_move <= 6000);
@@ -221,9 +232,28 @@ static int tempo_knob(void)
     return bad;
 }
 
+/* (#477) the master jumps: 120 -> 80 BPM in 0.3 s. Pulses late in a row with longer intervals are a new tempo, not
+ * the poll: the loop takes their period at once (V10.9.27g: the period two beats behind, the steps ~30 ms early for a
+ * beat after the jump). And a master's jitter at a fast tempo never passes for one (the tempo shown holds) */
+static int tempo_jump(void)
+{
+    static const uint16_t prof[][2] = {{120, 4000}, {80, 300}, {80, 6000}, {160, 300}, {160, 6000}};
+    int bad = 0; char name[140]; uint32_t t = 1000000u;
+    play_profile(prof, sizeof prof / sizeof prof[0]);
+    snprintf(name, sizeof name, "tempo jump 120 -> 80 -> 160 BPM: steps at the new tempo %d us off at most (6 ms)",
+             (int)worst_steady);
+    bad += check(name, k > 100u && worst_steady <= 6000);
+    clk_setup(); rec_reset(); jit_seed = 785u;
+    run(&t, 24000u, 48u, 8000u, 1, 2u);
+    snprintf(name, sizeof name, "  240 BPM, pulses 0..8 ms late: not taken for a jump (BPM shown %u..%u)", bpm_min, bpm_max);
+    bad += check(name, bpm_min >= 236u && bpm_max <= 241u);
+    return bad;
+}
+
 int main(void)
 {
-    int bad = steady(0) + steady(1) + steady(3) + steady(5) + held_poll() + follows() + locked() + tempo_knob();
+    int bad = steady(0) + steady(1) + steady(3) + steady(5) + held_poll() + follows() + locked() + tempo_knob() +
+              tempo_jump();
     printf("%s\n", bad ? "MIDI CLOCK JITTER TEST FAILED" : "MIDI clock jitter tests passed");
     return bad != 0;
 }
