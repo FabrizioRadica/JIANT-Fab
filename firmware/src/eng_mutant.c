@@ -112,7 +112,9 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
         return a + ((mt_blep(t) - mt_blep((t - pw) & 0xFFFFu)) * 30000 >> 15);
     }
     default:                                             /* SAW: a saw and its twin */
-        a = (int32_t)(ph >> 16) - 32768 - mt_blep(ph >> 16); b = (int32_t)(ph2 >> 16) - 32768 - mt_blep(ph2 >> 16);
+        a = (int32_t)(ph >> 16) - 32768; b = (int32_t)(ph2 >> 16) - 32768;
+        if ((ph >> 16) - mt_dt > 65535u - 2u * mt_dt) a -= mt_blep(ph >> 16);   /* (V10.9.62: called near an edge only) */
+        if ((ph2 >> 16) - mt_dt > 65535u - 2u * mt_dt) b -= mt_blep(ph2 >> 16);
         return (a + b) >> 1;
     }
 }
@@ -160,8 +162,8 @@ static __attribute__((noinline)) int32_t mt_curve(uint32_t q, uint32_t sp, uint3
 static inline int32_t mt_bp(const tsvf_t *c, int32_t in, int32_t *st)
 {
     int32_t v3 = in - st[1], v1 = (c->a1 * st[0] + c->a2 * v3) >> 13, v2 = st[1] + ((c->a2 * st[0] + c->a3 * v3) >> 13);
-    st[0] = clamp(2 * v1 - st[0], -150000, 150000);
-    st[1] = clamp(2 * v2 - st[1], -150000, 150000);
+    st[0] = 2 * v1 - st[0]; st[1] = 2 * v2 - st[1];     /* (V10.9.62: unclamped, the CPU's; their peak ~37,000 over every
+                                                         * preset, vowel and note at full DRIVE, the products' room 262,000) */
     return v1;
 }
 /* the three formants at the gesture g (Q15): the vowel pair's closed -> open, the onset's mouth (W Y) for its first 70
@@ -270,7 +272,11 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
              * laid back in under the voice; v->s[0] its state */
             int32_t bd = v->s[0] + ((y - v->s[0]) * 2263 >> 15);
             v->s[0] = bd;
-            y += softclip(clamp(bd, -60000, 60000) * 5 >> 1) * MT_BODY >> 8;
+            {   /* (V10.9.62, a user: "mutant really seems to spike the CPU") its saturation a cubic (u - 4/27 u^3 to
+                 * u 1.5, as softclip's curve there, without its table): a third of BODY's cost */
+                int32_t u = clamp(bd * 5 >> 1, -49152, 49152), a = u >> 3, c = ((a * a) >> 12) * a >> 12;
+                y += (u - c - (c * 3 >> 4)) * MT_BODY >> 8;  /* (c Q12 u^3; 32/27 c the Q15 4/27 u^3) */
+            }
         }
         if (X->age < 65535u) X->age++;
         if (!ds) sh = y;
@@ -283,7 +289,9 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             int32_t lo, mi2, hi;
             ch[0] += (y - ch[0]) * 700 >> 15; ch[1] += (y - ch[1]) * 11000 >> 15;
             lo = ch[0]; mi2 = ch[1] - ch[0]; hi = y - ch[1];
-            ea[0] += (uint32_t)(lo < 0 ? -lo : lo); ea[1] += (uint32_t)(mi2 < 0 ? -mi2 : mi2); ea[2] += (uint32_t)(hi < 0 ? -hi : hi);
+            if (!(i & 3u)) {                             /* (V10.9.62: the levels a sample in four, the CPU's) */
+                ea[0] += (uint32_t)(lo < 0 ? -lo : lo); ea[1] += (uint32_t)(mi2 < 0 ? -mi2 : mi2); ea[2] += (uint32_t)(hi < 0 ? -hi : hi);
+            }
             y = (lo * cgn[0] + mi2 * cgn[1] + hi * cgn[2]) >> 12;
             y = softclip(clamp(y, -120000, 120000) * dg >> 12) >> 1;   /* (the clipper) */
         }
@@ -296,7 +304,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     {   /* the bands' levels: their block's mean, up at once, down ~25 ms */
         uint32_t j;
         for (j = 0; j < 3u; j++) {
-            int32_t mn = (int32_t)(ea[j] / (n ? n : 1u)), *e = &ch[2 + j];
+            int32_t mn = (int32_t)(ea[j] * 4u / (n ? n : 1u)), *e = &ch[2 + j];
             *e += mn > *e ? (mn - *e) >> 1 : (mn - *e) >> 4;
         }
     }
